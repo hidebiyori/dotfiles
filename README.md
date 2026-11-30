@@ -17,6 +17,7 @@ Mac、Chromebook の Linux 開発環境、Windows 11 / WSL2 で使う共通設�
 新規リポジトリも WSL の `~/git/<名前>` に作成してから、同じ方法で追加する。
 Computer Use と WSL の開発環境を併用するときは、エージェントを **Windows native**、統合ターミナルを **WSL** に設定する。
 [設定と確認](docs/windows-setup.md#windows-版-codex-と-wsl-の併用)。
+[登録後に最初のスレッドを作る手順](docs/codex.md#codex-のプロジェクト登録と初回スレッド)。
 
 ## セットアップ
 
