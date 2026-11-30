@@ -29,6 +29,26 @@ test -f "$HOME/.config/configstore/firebase-tools.json"
 新しいリポジトリへ設定できることは別に確認する。GitHub は既存 Secret の本文を
 読み戻せない。ローカル認証がある場合は、新しい鍵を探したり作ったりする前に使える権限を調べる。
 
+## 共有 Firebase プロジェクトに Hosting サイトを追加する
+
+既存の Firebase プロジェクトには、アプリ専用の Hosting サイトを追加できる。
+Authentication や Firestore を共用する場合は、対象の認証設定とデータベースを確認する。
+同じ Firestore データベースを使うアプリは、読み書きの利用枠を共有する。
+合計の利用量を確認し、Spark の範囲で構成する。
+[Firebase のマルチサイト構成](https://firebase.google.com/docs/hosting/multisites)・[Firestore の使用量と上限](https://firebase.google.com/docs/firestore/quotas)
+
+1. アプリの `.firebaserc` にプロジェクトを指定し、専用の Hosting サイトを target に対応付ける。
+   `firebase.json` と公開 workflow で、その target を公開対象にする。
+   公開コマンドは [GitHub Actions からの公開](#github-actions-からの公開) を参照する。
+2. 既存の Google ログインを使う場合は、新サイトが承認済みドメインに含まれることを確認する。
+   `authDomain` と OAuth のリダイレクト先の対応を確認し、新サイトでログインを検証する。
+   共有する認証設定を変更した場合は、既存サイトでも確認する。
+   [Google ログインのリダイレクト ドメイン](https://firebase.google.com/docs/auth/web/google-signin#customizing-the-redirect-domain-for-google-sign-in)
+3. 共有 Firestore を使う場合は、アプリ用のデータパスとアクセス条件を決める。
+   本人専用のデータは、許可した UID に読み書きを限定する。
+   Rules とインデックスは、共有データベースの設定を管理しているリポジトリで更新する。
+   新しいアクセス条件と既存アプリのアクセスを検証してから反映する。
+
 ## gcloud の通常アカウントがない場合の ADC
 
 gcloud CLI のログインと Application Default Credentials (ADC) は別の設定。
