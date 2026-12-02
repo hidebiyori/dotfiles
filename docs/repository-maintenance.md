@@ -238,6 +238,58 @@ GitHub が削除する。設定や上限の詳細は [Actions の料金](https:/
 [Cache の制限と削除](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#usage-limits-and-eviction-policy)、
 [保持期間の設定](https://docs.github.com/en/actions/tutorials/store-and-share-data#configuring-a-custom-artifact-retention-period)を参照する。
 
+### 旧版の静的ファイルを引き継ぐ公開
+
+公開をまたいで開き続けるタブは、起動時の HTML が指す JS・CSS などを後から取得する。
+旧版を一定期間使えるようにするサイトでは、必要な旧ファイルの URL と内容を、新しい公開版にも含める。
+利用者の端末で画面一式を保存する方式は、アプリの更新手順とオフライン要件に合わせて検証する。
+[公開後の更新と復帰](web-app-candidates.md#優先して確認する候補)・[オフライン対応の検討事項](web-app-offline.md)を参照する。
+
+1. 現在の配信版と復元元を確認する。
+   保存先を移す場合は、必要な旧形式の復元と、移行先からの読み戻しを先に試す。
+   既存 Artifact の整理は、対応する復旧元と、元の実行を再実行するときの参照先を確認した分から行う。
+2. 保持が必要な旧ファイルを復元して新版に同梱し、その出力を検証する。
+   同じジョブで検証済みの出力を公開できる構成では、ジョブ間の受け渡し用 Artifact を省ける。
+   Release と公開先への書き込みに使う認証は、既定ブランチの公開処理に限定する。
+3. Release を復旧元にする場合は、次回に引き継ぐ公開静的ファイルを公開前に直接保存する。
+   コミット・実行 ID・ファイルのパス・SHA-256 を記録し、読み戻して照合する。
+   形式と対象世代を一意に選べるようにし、必要な世代の保持条件と添付ファイルの上限を確認する。
+   [Release の容量制限](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas)を参照する。
+4. 公開直前に対象コミットと検証済み出力を再確認し、同じ出力を公開する。
+   公開を確認したあとに確定分を保存する。
+   結果が不明な場合は、公開前に保存した分と直前の確定分を復旧に使える状態に保つ。
+5. 本番で対象の版を確認し、公開前に記録した旧ファイルの URL・内容のハッシュ・必要な応答ヘッダーを照合する。
+   次のビルドで選ぶ復元元を確認する。
+   Artifact 依存を外す変更では、公開実行で新規 Artifact が作られていないことも確認する。
+
+世代切り替えの確認は、該当する既存テストを再利用し、不足するケースを公開方式の変更と合わせて補う。
+同じ確認を行う npm の入口は `test:release-transition`、実行ファイルは `scripts/check-release-transition.<拡張子>` に揃える。
+入口の関数を置く場合は `checkReleaseTransition` とする。
+複数の機能を確認するテストでは、各機能の入口も使えるようにする。
+
+| 画面を引き継ぐ方式 | テストで確認する動作 |
+| --- | --- |
+| 配信先が旧ファイルも提供する | 旧版を開いたまま新版の配信に切り替える。旧版の遅延読み込みや画面遷移が成功し、新しく開いた画面で新版を使えることを確認する |
+| Service Worker が画面一式を保持する | 新版の準備に失敗しても旧版を使えること、準備完了後に切り替えられることを確認する。オフライン起動を提供する場合は、切り替え前後の再起動も確認する |
+
+#### 自動実行と公開結果の照合
+
+PR の検証とマージ後の公開は、対象コミットの実行 ID・起動イベント・ジョブ結果を照合する。
+実行が見つからないときは、PR の head または既定ブランチの対象 SHA、イベント条件、認証方式を確認する。
+時間を置いて、同じ対象を再照合する。
+[ワークフローの起動条件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)・[GITHUB_TOKEN で発生するイベント](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs)を参照する。
+
+~~~sh
+gh run list --workflow "$workflow_file" --commit "$expected_sha" \
+  --json databaseId,event,status,conclusion,headSha
+~~~
+
+実行を確認できたら、ID を指定して待機、開始、公開ステップと確認ステップの結果を追う。
+手動実行が必要なときは、先に対象コミットと同じ公開先に待機中・実行中の処理がないことを確かめる。
+同一の同時実行グループでは、既定で後続の起動が待機中の実行を置き換えることがある。
+手動実行の結果も、対象 SHA、PR の必須チェック、本番の版と照合する。
+[同時実行の制御](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)を参照する。
+
 ### ストレージ上限で公開が止まったとき
 
 公開 workflow の失敗が Artifact のストレージ上限によるものか、ジョブのログやチェックの注釈で確認する。PR の必須 CI とマージは通常の手順に従う。ストレージ上限が続く間は、同じ公開の再実行を繰り返さず、対象の実行結果と本番への影響を報告する。
