@@ -101,11 +101,17 @@ Windows native から WSL のリポジトリを使う場合は、[接続先で U
 
 1. `project/list` で登録先、`thread/read` でスレッド ID と現在の `cwd` を確認する。
    変更先が同じチェックアウトを指していることを確かめる。
-2. 実行中のターンが終わり、ほかのセッションで対象チャットを開いていない状態で更新する。
+2. 実行中のターンが終わり、ほかの App Server が対象スレッドを保持していない状態で更新する。
    同じスレッド ID と確認済みの `cwd` を指定して `thread/resume` を実行する。
    新しいターンを開始せず、`thread/settings/update` で `cwd` を保存する。
 3. 接続を閉じ、アプリまたは別の App Server 接続で同じスレッドを読み直す。
    `thread/read` で作業先を確認し、`thread/turns/list` と `thread/items/list` で過去のやり取りを照合する。
+
+対象チャットの画面を離れたあとも、App Server がスレッドを保持することがある。
+保持中のため `thread/resume` が失敗したら、読み込み解除を待って再試行する。
+状態を確認できる場合は、保持していた App Server で `notLoaded` を確かめる。
+既定では、最後の購読が外れたスレッドは、アイドル状態が 60 秒続くと読み込みが解除される。
+[App Server の読み込み解除](https://learn.chatgpt.com/docs/app-server#unsubscribe-from-a-loaded-thread)
 
 複数のチャットを修正する場合は、先に 1 件を修正する。
 変更前のやり取りを同じ内容で読み戻せることを確認してから、残りを修正する。
