@@ -1,7 +1,8 @@
 # dotfiles
 
-Mac、Chromebook の Linux 開発環境、Windows 11 / WSL2 で使う共通設定とセットアップ。
-`src/` の設定をホームへリンクし、開発ツールとデスクトップアプリを導入する。
+Mac、Chromebook の Linux 開発環境、Windows 11 / WSL2 で使う共通設定を管理します。
+セットアップでは `src/` の設定をホームへリンクし、開発ツールとデスクトップアプリを導入します。
+日常の更新は [更新と再実行](#更新と再実行) を参照してください。
 
 ## Windows Codex でプロジェクトを追加するとき
 
@@ -26,13 +27,15 @@ Computer Use と WSL の開発環境を併用するときは、エージェン�
 
 ### Windows 11
 
-通常の PowerShell から [Windows セットアップ手順](docs/windows-setup.md#初回に実行すること)を使う。
-Windows アプリ、WSL2、WSL 内の clone とセットアップを順に準備する。
-Git for Windows や Windows 側での手動 clone は事前準備に不要。
-Steam は [`-IncludeSteam` を指定した場合だけ](docs/desktop-apps.md#steam任意)追加できる。
-だいなファイラーは `-IncludeDynaFiler` で追加できる。[導入手順](docs/desktop-apps.md#だいなファイラー任意)。
-左 Win → Alt の設定は、[キー設定の専用コマンド](docs/windows-keyboard.md)で任意に適用できる。
-Brother HL-L3230CDW は、[プリンターの登録手順](docs/windows-setup.md#brother-hl-l3230cdw-の登録)で追加できる。
+通常の PowerShell から [Windows セットアップ手順](docs/windows-setup.md#初回に実行すること) を実行します。
+Windows アプリと WSL2 を準備し、WSL 内で Git の導入、clone、セットアップを行います。
+
+| 必要に応じて追加するもの | 手順 |
+| --- | --- |
+| Steam | [`-IncludeSteam` を指定する](docs/desktop-apps.md#steam任意) |
+| だいなファイラー | [`-IncludeDynaFiler` を指定する](docs/desktop-apps.md#だいなファイラー任意) |
+| 左 Win → Alt | [キー設定の専用コマンド](docs/windows-keyboard.md) |
+| Brother HL-L3230CDW | [プリンターの登録手順](docs/windows-setup.md#brother-hl-l3230cdw-の登録) |
 
 ### Mac / Chromebook / 準備済みの WSL2
 
@@ -51,8 +54,9 @@ less bin/install.sh
 bash bin/install.sh
 ```
 
-ターミナルを開き直すと設定が有効になる。設定の更新・再適用は `u`、共通環境の更新は `up`。
-Linux のパッケージ管理は apt を使い、WSL では Windows 側の GUI アプリを利用する。
+実行後にターミナルを開き直すと設定が有効になります。
+Linux のパッケージ管理は apt を使います。
+WSL では Windows 側の GUI アプリを利用します。
 
 ## 更新と再実行
 
