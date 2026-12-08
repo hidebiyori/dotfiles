@@ -210,13 +210,16 @@ WSL 内の Codex CLI の既定保存先は `~/.codex` で、Windows アプリと
 
 ## 共通スキル
 
-自作スキルは `src/.agents/skills/<skill-name>/SKILL.md` に置き、セットアップで
-`~/.agents/skills` 以下へファイル単位でリンクする。
+複数のリポジトリで使う公開可能なスキルは `src/.agents/skills/<skill-name>/SKILL.md` に置き、
+セットアップで `~/.agents/skills` 以下へファイル単位でリンクする。
+特定リポジトリ用のスキルは、そのリポジトリで管理する。
 dotfiles 自身を作業するときは、チェックアウト内の `src/.agents/skills/<skill-name>/SKILL.md` を原本として参照する。
 `~/.agents/skills` はセットアップ後の配置先なので、未配置の環境でも原本はリポジトリ内から読める。
 
 - `japanese-commit`: 日本語の件名と複数行の本文に変更内容・理由・検証結果を書く。
 - `npm-vulnerability-remediation`: Dependabot の検知を確認し、対象を絞って依存更新・検証する。
+- [`repository-docs-maintenance`](../src/.agents/skills/repository-docs-maintenance/SKILL.md) は、実装と文書を照合し、重複する手順を統合する。
+- [`web-app-common-review`](../src/.agents/skills/web-app-common-review/SKILL.md) は、共通の Web 方針と対象アプリの実装を照合する。
 
 スキルの Python 検証には[共通の仮想環境](development-tools.md#スキル用-python)を使う。
 スキルを削除・改名した場合は、配置先に残る古いリンクも削除する。
