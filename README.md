@@ -93,7 +93,7 @@ WSL では Windows 側の GUI アプリを利用します。
 | [Webアプリの共通対応候補](docs/web-app-candidates.md) | favicon、フォント、ダークモード、キャッシュ優先表示、任意候補のオフライン起動・閲覧、通信失敗・更新からの復帰、スマートフォン・アクセシビリティの確認項目 |
 | [Webサイトのメタ情報と検索公開](docs/web-metadata.md) | robots.txt・検索掲載・正規URL・サイトマップ・SNS共有などの判断と公開後の確認 |
 | [デスクトップアプリ](docs/desktop-apps.md) | OS 別の導入・更新、手動の表示・入力設定、Chromebook の最大化起動 |
-| [Codex の共通指示とスキル](docs/codex.md) | AGENTS.md の管理場所・同期、共通とプロジェクト固有の分担 |
+| [Codex の共通指示とスキル](docs/codex.md) | AGENTS.md の管理場所・同期、Cloud での初期設定 |
 | [会話から得た共通知見](docs/learnings.md) | 知見の採用・公開前確認、再利用する判断基準と手順へのリンク |
 | [Firebase 公開認証](docs/firebase-deploy-auth.md) | 既存認証の確認、ADC、GitHub OIDC / WIF |
 | [Chrome / Playwright](docs/playwright-extension.md) | Chromebook で必要時だけ接続する手順 |

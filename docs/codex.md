@@ -223,3 +223,35 @@ dotfiles 自身を作業するときは、チェックアウト内の `src/.agen
 
 スキルの Python 検証には[共通の仮想環境](development-tools.md#スキル用-python)を使う。
 スキルを削除・改名した場合は、配置先に残る古いリンクも削除する。
+
+## Codex Cloud に共通指示を配布する
+
+Cloud では、PC のホームにあるグローバル指示に頼らず、対象リポジトリの直下の
+`AGENTS.md` に共通ルールを含める。原本は引き続き
+[`src/.codex/AGENTS.md`](../src/.codex/AGENTS.md)。
+同期対象はコミット・PR・CI・マージ、スレッド名、秘密情報の扱いに絞る。
+Windows / WSL、Crostini、端末上のスキル・セッションファイルに依存する手順は配布しない。
+Cloud に dotfiles のリポジトリアクセスを追加したり、dotfiles の一括セットアップを実行したりする必要はない。
+
+導入・更新時は dotfiles を更新したうえで、対象リポジトリのルートを指定する。
+複数のルートも一度に指定できる。
+
+```bash
+python3 ~/git/dotfiles/bin/sync-codex-agents.py /path/to/repo
+python3 ~/git/dotfiles/bin/sync-codex-agents.py /path/to/repo --write
+python3 ~/git/dotfiles/bin/sync-codex-agents.py /path/to/repo --check
+```
+
+最初のコマンドは差分表示だけ。`--write` は管理マーカー内だけを同期し、初回は既存の
+指示の末尾にブロックを追加する。`--check` は差分があると終了コード 1 を返す。
+個別ルールや Next.js の管理ブロックはそのまま残す。`AGENTS.override.md` が
+ある場合は優先されるため、コマンドで上書きせず対象のルールを先に確認する。
+仕組み自体は通信・インストール・コミットをしない。
+差分を確認してリポジトリごとに PR と CI を通し、環境がチェックアウトするブランチに反映する。
+
+新しい Cloud 環境では、この流れで同期済みのリポジトリを選ぶ。
+別の環境でも同じリポジトリなら再同期は不要。ルールだけを更新した場合は、
+更新後のコミットを使う新規タスクで、参照した `AGENTS.md` と PR の完了条件を読み上げてもらう。
+すでに動いているタスクに自動で切り替わることを前提にしない。
+スレッド名の変更はクライアントの機能に依存し、ルールの同期だけでは機能を追加できない。
+[Codex Cloud のリポジトリ更新](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state)。
