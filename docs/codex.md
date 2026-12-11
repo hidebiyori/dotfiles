@@ -226,15 +226,14 @@ dotfiles 自身を作業するときは、チェックアウト内の `src/.agen
 
 ## Codex Cloud に共通指示を配布する
 
-Cloud では、PC のホームにあるグローバル指示に頼らず、対象リポジトリの直下の
-`AGENTS.md` に共通ルールを含める。原本は引き続き
-[`src/.codex/AGENTS.md`](../src/.codex/AGENTS.md)。
-同期対象はコミット・PR・CI・マージ、スレッド名、秘密情報の扱いに絞る。
-Windows / WSL、Crostini、端末上のスキル・セッションファイルに依存する手順は配布しない。
-Cloud に dotfiles のリポジトリアクセスを追加したり、dotfiles の一括セットアップを実行したりする必要はない。
+共通指示の正本は [`src/.codex/AGENTS.md`](../src/.codex/AGENTS.md) 一つ。
+作業リポジトリの `AGENTS.md` には Cloud でだけ使う短い参照を置き、本文は複製しない。
+Cloud ではタスクの初回作業前に、環境が用意したファイルか公開 GitHub の原本を読み、
+必要な節を使う。文章作成・報告には「読みやすい文章のルール」も使う。
+OS が限定された手順は該当する環境だけで使う。ローカルの配置は従来どおり。
 
-導入・更新時は dotfiles を更新したうえで、対象リポジトリのルートを指定する。
-複数のルートも一度に指定できる。
+リポジトリを初めて対象にするか、参照の書式を更新するときだけ、
+dotfiles を更新して次を実行する。複数のリポジトリも一度に指定できる。
 
 ```bash
 python3 ~/git/dotfiles/bin/sync-codex-agents.py /path/to/repo
@@ -242,16 +241,24 @@ python3 ~/git/dotfiles/bin/sync-codex-agents.py /path/to/repo --write
 python3 ~/git/dotfiles/bin/sync-codex-agents.py /path/to/repo --check
 ```
 
-最初のコマンドは差分表示だけ。`--write` は管理マーカー内だけを同期し、初回は既存の
-指示の末尾にブロックを追加する。`--check` は差分があると終了コード 1 を返す。
-個別ルールや Next.js の管理ブロックはそのまま残す。`AGENTS.override.md` が
-ある場合は優先されるため、コマンドで上書きせず対象のルールを先に確認する。
-仕組み自体は通信・インストール・コミットをしない。
-差分を確認してリポジトリごとに PR と CI を通し、環境がチェックアウトするブランチに反映する。
+通常実行は差分表示のみ。`--write` は共通指示の管理ブロックだけを更新し、
+従来の本文入りブロックを短い参照に置き換える。`--check` は差分があると終了コード 1 を返す。
+個別ルールや Next.js 管理欄は維持する。`AGENTS.override.md` があればそちらを先に確認する。
+差分を確認して PR と CI を通し、Cloud が使うブランチに反映する。
+**正本の本文を直すたびに作業リポジトリへ PR を送る必要はない。**
 
-新しい Cloud 環境では、この流れで同期済みのリポジトリを選ぶ。
-別の環境でも同じリポジトリなら再同期は不要。ルールだけを更新した場合は、
-更新後のコミットを使う新規タスクで、参照した `AGENTS.md` と PR の完了条件を読み上げてもらう。
-すでに動いているタスクに自動で切り替わることを前提にしない。
-スレッド名の変更はクライアントの機能に依存し、ルールの同期だけでは機能を追加できない。
+新しい Cloud 環境では参照を導入済みの作業リポジトリを選ぶ。
+必要に応じて、セットアップで公開リポジトリを作業リポジトリの外に用意し、環境を保存・公開する。
+これは任意で、一括インストール・GitHub の追加権限・gitignore は不要。
+
+```bash
+git clone --depth 1 --single-branch --branch main https://github.com/hidebiyori/dotfiles.git /workspace/.codex-dotfiles
+```
+
+キャッシュを置いた環境で原本を更新するときは、セットアップで
+`git -C /workspace/.codex-dotfiles pull --ff-only` を実行して再公開する。
+キャッシュなしの場合はタスク側で公開原本を取得する。取得できなければ未参照と報告する。
+別の場所にファイルを置くだけでは自動読み込みを保証できないため、作業リポジトリの参照を入口にする。
+実行中のタスクに更新済みスナップショットが配られることは前提にしない。
+スレッド名の変更はクライアントの機能に依存する。
 [Codex Cloud のリポジトリ更新](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state)。
