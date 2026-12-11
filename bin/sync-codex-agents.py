@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync opt-in, environment-independent Codex guidance into a Git repository."""
+"""Sync a short Cloud-only reference to the canonical Codex guidance."""
 
 import argparse
 import difflib
@@ -7,50 +7,27 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src/.codex/AGENTS.md"
 SOURCE_URL = "https://github.com/hidebiyori/dotfiles/blob/main/src/.codex/AGENTS.md"
-DOCS_URL = "https://github.com/hidebiyori/dotfiles/blob/main/docs/"
 BEGIN = "<!-- BEGIN:dotfiles-codex-common -->"
 END = "<!-- END:dotfiles-codex-common -->"
-HEADINGS = (
-    "作業完了時のコミット・PR・マージ",
-    "作業完了時のスレッド名",
-    "秘密情報を出力・再掲しない",
-)
-# These paragraphs depend on tools and session files available only in some clients.
-LOCAL_COMMIT_PREFIXES = ("- コミット時は `japanese-commit`", "- モデルと reasoning effort は")
-ARTIFACT_DOC = "[リポジトリ共通の設定と保守](" + DOCS_URL + "repository-maintenance.md)"
 
 
-def common_block(source):
-    sections = {}
-    for section in re.split(r"(?m)(?=^# )", source):
-        if not section.startswith("# "):
-            continue
-        heading, _, content = section.partition("\n")
-        heading = heading[2:].strip()
-        if heading in sections:
-            raise ValueError(f"duplicate source heading: {heading}")
-        sections[heading] = content.strip()
-    parts = [
+def common_block():
+    return "\n".join((
         BEGIN,
-        "## Codex 共通ルール",
-        f"原本: [dotfiles の共通指示]({SOURCE_URL})。この範囲は同期コマンドで更新する。",
-        "プロジェクト固有の指示とユーザーの明示的な指示を優先する。",
-    ]
-    for index, heading in enumerate(HEADINGS):
-        content = sections.get(heading)
-        if not content:
-            raise ValueError(f"missing or empty source heading: {heading}")
-        if index == 0:
-            content = "\n".join(
-                p for p in content.splitlines() if not p.startswith(LOCAL_COMMIT_PREFIXES)
-            ).replace('`~/git/dotfiles/docs/repository-maintenance.md`', ARTIFACT_DOC)
-        if re.search(r"~/|\\\\wsl\$|\]\(\.\.?/", content):
-            raise ValueError(f"local path in portable section: {heading}")
-        parts.append(f"### {heading}\n\n{content}")
-    return "\n\n".join(parts) + "\n\n" + END
+        "## Codex Cloud の共通指示",
+        "",
+        "- ローカル・リモートPCでは追加取得せず、端末の共通指示を使う。",
+        "- Codex Cloud ではタスクの初回作業前に、/workspace/.codex-dotfiles/src/.codex/AGENTS.md を参照する。",
+        f"  なければ [公開dotfilesの原本]({SOURCE_URL}) を取得する。",
+        "  必要なら公開リポジトリを /workspace/.codex-dotfiles に浅く clone してタスク内で再利用する。",
+        "  一括インストールはせず、作業リポジトリや Git 管理に持ち込まない。",
+        "- 必要な節を読み、文章作成・報告では『読みやすい文章のルール』も参照する。",
+        "  Windows / WSL など環境限定の手順は該当時のみ。作業リポジトリ固有の規則を優先する。",
+        "  取得できない場合はその事実を伝え、作業リポジトリの指示に従う。",
+        "",
+        END,
+    ))
 
 
 def sync(original, block):
@@ -78,7 +55,7 @@ def main():
     mode.add_argument("--check", action="store_true", help="exit 1 if any file differs")
     args = parser.parse_args()
     try:
-        block = common_block(SOURCE.read_text(encoding="utf-8"))
+        block = common_block()
         changes = {}
         for repo in args.repositories:
             repo = repo.resolve()
