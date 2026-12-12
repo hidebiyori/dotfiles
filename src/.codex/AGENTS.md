@@ -187,8 +187,11 @@
 - スキル付属の Python スクリプト（例: `skill-creator` の `quick_validate.py`）には、導入済みの `~/.local/share/codex-skill-python/bin/python` を優先する。PyYAML を含む共通の仮想環境で、作業リポジトリの依存関係とは分離している。
 - 環境がない場合は `~/git/dotfiles/bin/setup-skill-python.sh` と README の手順を参照する。通常の検証では再作成・再インストールをせず、プロジェクト固有の Python 環境はそのリポジトリの指示を優先する。
 
-# Windows 版 Codex の Chrome と WSL
+# Windows 版 Codex と WSL
 
+- Windows native で WSL を使う定期タスクは、動作確認済みの専用スレッドを再利用する。
+  毎回別スレッドに切り替える前に、実際の予定実行で必要な WSL コマンドの成功まで確認する。
+  判断と再検証の手順は `~/git/dotfiles/docs/codex.md` の「Windows と WSL の定期タスク」を参照する。
 - Windows 版 Codex で Chrome を使う依頼では、Computer Use の `@Chrome` または指定されたタブを使い、実際に開いた URL とタイトルを確認する。
 - Windows native で既存チャットの作業ディレクトリが無効な場合は、有効な `workdir` を明示し、`\\wsl$\...` で実体を確認する。Chrome を使う依頼では、ブラウザーの接続もそのチャットで試す。
 - 設定と復旧手順は `~/git/dotfiles/docs/windows-setup.md` の「Windows 版 Codex と WSL の併用」を参照する。Windows からは `\\wsl$\<ディストリビューション>\home\<Linuxユーザー名>\git\dotfiles\docs\windows-setup.md` で開く。
