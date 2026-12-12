@@ -186,6 +186,7 @@ Git が作業先を取得できても、予定タスクから WSL を起動で�
 
 PC が接続先に出ない場合は、両端末のアカウントとワークスペースを確認する。
 PC がオンラインで起動中で、デスクトップアプリのリモート接続が有効かも確認する。
+Windows での確認手順は [PC とアプリの起動状態](windows-setup.md#windows-と-chatgpt-の起動状態を確認する)を参照する。
 [OpenAI のリモート接続手順](https://learn.chatgpt.com/docs/remote-connections#troubleshooting)。
 [Google のアプリのキャッシュ削除手順](https://support.google.com/pixelphone/answer/9454904?hl=ja)。
 

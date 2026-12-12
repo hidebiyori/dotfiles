@@ -132,6 +132,21 @@ Chrome を使う依頼では、[Chrome の接続手順](#chrome-を操作する)
 
 Windows 側の Codex 保存先と共通指示の同期は [Codex の管理手順](codex.md#配置と同期)を参照する。
 
+### Windows と ChatGPT の起動状態を確認する
+
+Windows が再起動したように見えるときは、PowerShell で PC の起動時刻を確認する。
+`(Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime` で取得できる。
+イベント ビューアーの［Windows ログ］→［システム］を開き、症状が出た時刻の再起動やスリープ復帰を調べる。
+[Microsoft の再起動ログの確認手順](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs)。
+
+通知領域（タスクトレイ）に ChatGPT のアイコンが見えないときは、タスク マネージャーでアプリの稼働を確認する。
+PowerShell の `Get-Process -Name ChatGPT | Select-Object Id, StartTime` で開始時刻を確認できる。
+Microsoft Store 版の更新時刻は、イベント ビューアーの `Microsoft-Windows-AppXDeploymentServer/Operational` で照合する。
+
+Windows PC が起きていてオンラインで、サインイン済みの ChatGPT デスクトップアプリが常駐していれば、
+ウィンドウを閉じている間も、接続済みの端末からその PC に作業を依頼できる。
+[リモート接続の条件](https://learn.chatgpt.com/docs/remote-connections#your-laptop-or-desktop)。
+
 ### Android から新規チャットの作業先を選ぶ
 
 Android の ChatGPT アプリから、リモート接続済みの Windows PC で Codex の新規チャットを作るときの手順。
