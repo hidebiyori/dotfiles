@@ -68,7 +68,7 @@ dotfiles に安全に反映できない場合は、非公開の識別情報を�
 | Android からリモート接続先の Windows PC で Codex の新規チャットを始めるとき | 同名の候補は表示パスで見分け、接続先で実体を確認した作業先を選ぶ。過去のチャットの作業先も候補に出る | [Android から新規チャットの作業先を選ぶ](windows-setup.md#android-から新規チャットの作業先を選ぶ)、[既存チャットの作業先を修正する](codex.md#codex-の作業ディレクトリを修正する) |
 | Codex でプロジェクトの初回スレッドを作るとき | 登録したフォルダーを確認し、作成後にスレッドの所属・実際の作業先・最初のメッセージを照合する | [プロジェクト登録と初回スレッド](codex.md#codex-のプロジェクト登録と初回スレッド) |
 | Android の Codex で既存のスレッドが見つからないとき | 接続先の PC で本文を確認し、Android では同じ PC の一覧と別端末の表示を照合する | [スレッドの確認と復旧](codex.md#codex-のスレッドが見つからないとき) |
-| Windows アプリから WSL の定期タスクを実行するとき | 登録状態と結果を区別する。毎回の新規スレッド作成に失敗する場合は、利用者の希望に応じて同じスレッドに戻る方式を試し、通知の受信と応答を確認する | [Windows と WSL の定期タスク](codex.md#windows-と-wsl-の定期タスク) |
+| Windows native で WSL を使う定期タスクを設定するとき | 別スレッドが作られても、Git の所有者確認や WSL の起動で止まることがある。予定実行で必要な処理を確認するまでは、動作確認済みの専用スレッドを使う | [Windows と WSL の定期タスク](codex.md#windows-と-wsl-の定期タスク) |
 | 制限付き実行環境でGit操作やNext.js検証が失敗するとき | `.git` の読み取り拒否や子プロセスの `EPERM` を確認してから、すでに許可された操作・同じ導入済みコマンドだけを許可された実行文脈で再試行する。権限や依存を一律に広げない | [制限付き実行環境でのGit操作とNode検証](repository-maintenance.md) |
 | Playwright 1.62.1 の `waitForFunction` で非同期条件を待つとき | Promise 自体が真と判定され、解決値が偽でも待機が終わり得る。結果を明示的に取得して期限付きで再評価し、バージョンを変更したら挙動を再確認する | [Playwright 1.62.1 の判定実装](https://github.com/microsoft/playwright/blob/v1.62.1/packages/playwright-core/src/server/frames.ts#L1491-L1535) |
 | WindowsでAppData内のファイルを別プロセスで使うとき | 起動元によってAppDataへの書き込みがアプリ専用領域へ仮想化される場合がある。作成元での存在確認だけに頼らず、実行する側から同じ設定・データ保存先を参照できることを確認する | [AppDataの仮想化](https://learn.microsoft.com/en-us/windows/msix/desktop/flexible-virtualization) |
