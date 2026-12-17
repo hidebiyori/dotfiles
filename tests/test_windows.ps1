@@ -573,6 +573,14 @@ Test-Case 'DynaFiler merges managed entries into the INI and backs it up once' {
             'QueryFlag=181'
             'FilerOpt=100'
             'StartSizeMode=1'
+            '[KeyMap_Dir]'
+            '37=6'
+            '39=7'
+            '[KeyMap_Graph]'
+            '37=6'
+            '39=7'
+            '8=49'
+            '32=48'
             '[DirHistory]'
             "Dir0=C:\$folderName"
             ''
@@ -581,12 +589,12 @@ Test-Case 'DynaFiler merges managed entries into the INI and backs it up once' {
         $settings = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot '..\src\windows\dynafiler.psd1')
         $originalHash = (Get-FileHash -LiteralPath $iniPath).Hash
         $preview = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings -Preview
-        Assert-True ($preview.ChangedCount -eq 7 -and -not $preview.BackupPath) 'Preview should report seven changes without a backup.'
+        Assert-True ($preview.ChangedCount -eq 9 -and -not $preview.BackupPath) 'Preview should report nine changes without a backup.'
         Assert-True ((Get-FileHash -LiteralPath $iniPath).Hash -eq $originalHash) 'Preview modified the INI.'
 
         $result = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings
         $backupPath = $result.BackupPath
-        Assert-True ($result.ChangedCount -eq 7) 'The merge should apply all seven managed entries.'
+        Assert-True ($result.ChangedCount -eq 9) 'The merge should apply all nine managed entries.'
         Assert-True ((Get-FileHash -LiteralPath $backupPath).Hash -eq $originalHash) 'Backup must match the original INI.'
         $actual = [IO.File]::ReadAllText($iniPath)
         Assert-True ($actual.Contains('StartSizeMode=1') -and $actual.Contains("Dir0=C:\$folderName")) 'The merge must keep unrelated options and Unicode history.'
@@ -594,6 +602,15 @@ Test-Case 'DynaFiler merges managed entries into the INI and backs it up once' {
         Assert-True ($actual.Contains('FilerOpt=8388708')) 'The wrap bit should be enabled alongside the existing filer options.'
         Assert-True ($actual.Contains('LayeredAlpha=128') -and $actual.Contains('ProportionalFont=0')) 'Expected the managed display settings.'
         Assert-True ($actual.Contains('46=17') -and $actual.Contains('74=22') -and $actual.Contains('35=54')) 'Expected the managed key assignments.'
+        $left = [Dotfiles.DynaFilerProfile]::Read($iniPath, 'KeyMap_Graph', '37')
+        $right = [Dotfiles.DynaFilerProfile]::Read($iniPath, 'KeyMap_Graph', '39')
+        Assert-True ($left -eq '49' -and $right -eq '48') 'The image viewer arrows should open the previous and next images.'
+        $directoryLeft = [Dotfiles.DynaFilerProfile]::Read($iniPath, 'KeyMap_Dir', '37')
+        $directoryRight = [Dotfiles.DynaFilerProfile]::Read($iniPath, 'KeyMap_Dir', '39')
+        Assert-True ($directoryLeft -eq '6' -and $directoryRight -eq '7') 'The directory view should keep its left and right arrows.'
+        $backspace = [Dotfiles.DynaFilerProfile]::Read($iniPath, 'KeyMap_Graph', '8')
+        $space = [Dotfiles.DynaFilerProfile]::Read($iniPath, 'KeyMap_Graph', '32')
+        Assert-True ($backspace -eq '49' -and $space -eq '48') 'The existing image navigation shortcuts should remain available.'
 
         $appliedHash = (Get-FileHash -LiteralPath $iniPath).Hash
         $rerun = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings
