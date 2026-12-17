@@ -18,4 +18,8 @@
         '74' = '22' # J
         '35' = '54' # End: Jump to bottom
     }
+    KeyMap_Graph = @{
+        '37' = '49' # Left: Previous image
+        '39' = '48' # Right: Next image
+    }
 }
