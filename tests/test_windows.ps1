@@ -3,6 +3,7 @@ Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\bin\install-windows.ps1')
 . (Join-Path $PSScriptRoot '..\bin\upgrade-windows.ps1')
+. (Join-Path $PSScriptRoot '..\bin\apply-dynafiler-settings.ps1')
 
 $script:Passed = 0
 $script:OriginalFunctions = @{}
@@ -558,6 +559,39 @@ Test-Case 'Existing VS Code WSL extension is not reinstalled' {
     }
     Install-WslExtension
     Assert-True (($script:Calls -join ',') -eq '--list-extensions') 'Unexpected extension reinstall.'
+}
+
+Test-Case 'DynaFiler merges managed entries into the INI and backs it up once' {
+    Set-Mock 'Assert-DynaFilerClosed' {}
+    $iniPath = [IO.Path]::GetTempFileName()
+    $backupPath = $null
+    try {
+        $folderName = [string][char]0x65E5
+        $original = ("[Option]{0}LayeredAlpha=176{0}FilerOpt=100{0}[DirHistory]{0}Dir0=C:\{1}{0}" -f [Environment]::NewLine, $folderName)
+        [IO.File]::WriteAllText($iniPath, $original, [Text.Encoding]::Unicode)
+        $settings = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot '..\src\windows\dynafiler.psd1')
+        $originalHash = (Get-FileHash -LiteralPath $iniPath).Hash
+        $preview = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings -Preview
+        Assert-True ($preview.ChangedCount -eq 4 -and -not $preview.BackupPath) 'Preview should report four changes without a backup.'
+        Assert-True ((Get-FileHash -LiteralPath $iniPath).Hash -eq $originalHash) 'Preview modified the INI.'
+
+        $result = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings
+        $backupPath = $result.BackupPath
+        Assert-True ($result.ChangedCount -eq 4) 'The merge should apply all four managed entries.'
+        Assert-True ((Get-FileHash -LiteralPath $backupPath).Hash -eq $originalHash) 'Backup must match the original INI.'
+        $actual = [IO.File]::ReadAllText($iniPath)
+        Assert-True ($actual.Contains('FilerOpt=100') -and $actual.Contains("Dir0=C:\$folderName")) 'The merge must keep unrelated options and Unicode history.'
+        Assert-True ($actual.Contains('LayeredAlpha=128') -and $actual.Contains('ProportionalFont=0')) 'Expected the managed display settings.'
+        Assert-True ($actual.Contains('46=17') -and $actual.Contains('74=22')) 'Expected the managed key assignments.'
+
+        $appliedHash = (Get-FileHash -LiteralPath $iniPath).Hash
+        $rerun = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings
+        Assert-True ($rerun.ChangedCount -eq 0 -and -not $rerun.BackupPath) 'A no-op rerun must not create a backup.'
+        Assert-True ((Get-FileHash -LiteralPath $iniPath).Hash -eq $appliedHash) 'A no-op rerun must not rewrite the INI.'
+    } finally {
+        if ($backupPath) { Remove-Item -LiteralPath $backupPath }
+        Remove-Item -LiteralPath $iniPath
+    }
 }
 
 . (Join-Path $PSScriptRoot 'test_windows_keyboard.ps1')

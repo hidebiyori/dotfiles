@@ -80,6 +80,23 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\instal
 このコマンドは標準の Windows アプリと VS Code の WSL 拡張の不足分も導入する。
 WSL のセットアップも行う場合は `-AppsOnly` を外す。
 
+#### 共通設定を適用する
+
+ファイル一覧の等幅表示、ウィンドウの透過度、Delete と J のキー割り当てを管理する。
+[設定ファイル](../src/windows/dynafiler.psd1)。
+
+Store 版のだいなファイラーを一度起動して終了する。
+通常の PowerShell で、dotfiles のルートから次を実行する。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bin\apply-dynafiler-settings.ps1
+```
+
+`-Preview` を加えると、適用する設定の件数を確認できる。
+設定を適用すると、変更前の INI を同じフォルダーに `.bak` として保存する。
+登録フォルダー、外部コマンド、履歴は各 PC の `Dyna.INI` で管理する。
+戻す場合は、だいなファイラーを終了し、バックアップを `Dyna.INI` として復元する。
+
 ## Mac
 
 `lib/install/macos.sh` の `setMacDesktopApps` が対象 cask を管理する。
