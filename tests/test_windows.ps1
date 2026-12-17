@@ -567,22 +567,33 @@ Test-Case 'DynaFiler merges managed entries into the INI and backs it up once' {
     $backupPath = $null
     try {
         $folderName = [string][char]0x65E5
-        $original = ("[Option]{0}LayeredAlpha=176{0}FilerOpt=100{0}[DirHistory]{0}Dir0=C:\{1}{0}" -f [Environment]::NewLine, $folderName)
+        $original = @(
+            '[Option]'
+            'LayeredAlpha=176'
+            'QueryFlag=181'
+            'FilerOpt=100'
+            'StartSizeMode=1'
+            '[DirHistory]'
+            "Dir0=C:\$folderName"
+            ''
+        ) -join [Environment]::NewLine
         [IO.File]::WriteAllText($iniPath, $original, [Text.Encoding]::Unicode)
         $settings = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot '..\src\windows\dynafiler.psd1')
         $originalHash = (Get-FileHash -LiteralPath $iniPath).Hash
         $preview = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings -Preview
-        Assert-True ($preview.ChangedCount -eq 4 -and -not $preview.BackupPath) 'Preview should report four changes without a backup.'
+        Assert-True ($preview.ChangedCount -eq 7 -and -not $preview.BackupPath) 'Preview should report seven changes without a backup.'
         Assert-True ((Get-FileHash -LiteralPath $iniPath).Hash -eq $originalHash) 'Preview modified the INI.'
 
         $result = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings
         $backupPath = $result.BackupPath
-        Assert-True ($result.ChangedCount -eq 4) 'The merge should apply all four managed entries.'
+        Assert-True ($result.ChangedCount -eq 7) 'The merge should apply all seven managed entries.'
         Assert-True ((Get-FileHash -LiteralPath $backupPath).Hash -eq $originalHash) 'Backup must match the original INI.'
         $actual = [IO.File]::ReadAllText($iniPath)
-        Assert-True ($actual.Contains('FilerOpt=100') -and $actual.Contains("Dir0=C:\$folderName")) 'The merge must keep unrelated options and Unicode history.'
+        Assert-True ($actual.Contains('StartSizeMode=1') -and $actual.Contains("Dir0=C:\$folderName")) 'The merge must keep unrelated options and Unicode history.'
+        Assert-True ($actual.Contains('QueryFlag=149')) 'Only the extra deletion confirmation bit should be cleared.'
+        Assert-True ($actual.Contains('FilerOpt=8388708')) 'The wrap bit should be enabled alongside the existing filer options.'
         Assert-True ($actual.Contains('LayeredAlpha=128') -and $actual.Contains('ProportionalFont=0')) 'Expected the managed display settings.'
-        Assert-True ($actual.Contains('46=17') -and $actual.Contains('74=22')) 'Expected the managed key assignments.'
+        Assert-True ($actual.Contains('46=17') -and $actual.Contains('74=22') -and $actual.Contains('35=54')) 'Expected the managed key assignments.'
 
         $appliedHash = (Get-FileHash -LiteralPath $iniPath).Hash
         $rerun = Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings
@@ -590,6 +601,19 @@ Test-Case 'DynaFiler merges managed entries into the INI and backs it up once' {
         Assert-True ((Get-FileHash -LiteralPath $iniPath).Hash -eq $appliedHash) 'A no-op rerun must not rewrite the INI.'
     } finally {
         if ($backupPath) { Remove-Item -LiteralPath $backupPath }
+        Remove-Item -LiteralPath $iniPath
+    }
+}
+
+Test-Case 'DynaFiler stops before changing the INI when a masked entry is missing' {
+    $iniPath = [IO.Path]::GetTempFileName()
+    try {
+        $original = "[Option]`r`nLayeredAlpha=176`r`n"
+        [IO.File]::WriteAllText($iniPath, $original, [Text.Encoding]::Unicode)
+        $settings = @{ Option = @{ LayeredAlpha = '128'; QueryFlag = @{ ClearBits = 0x20 } } }
+        Assert-Throws { Merge-DynaFilerSettings -IniPath $iniPath -Settings $settings } '*QueryFlag must contain an integer*'
+        Assert-True ([IO.File]::ReadAllText($iniPath) -ceq $original) 'An incomplete flag entry must leave the original INI intact.'
+    } finally {
         Remove-Item -LiteralPath $iniPath
     }
 }

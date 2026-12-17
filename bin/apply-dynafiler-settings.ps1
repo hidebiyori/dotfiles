@@ -71,8 +71,19 @@ namespace Dotfiles {
     $originalHash = (Get-FileHash -LiteralPath $iniFile.FullName).Hash
     $changes = @(foreach ($section in $Settings.Keys) {
         foreach ($key in $Settings[$section].Keys) {
-            $value = [string]$Settings[$section][$key]
-            if ([Dotfiles.DynaFilerProfile]::Read($iniFile.FullName, $section, $key) -cne $value) {
+            $current = [Dotfiles.DynaFilerProfile]::Read($iniFile.FullName, $section, $key)
+            $setting = $Settings[$section][$key]
+            if ($setting -is [hashtable]) {
+                $flags = 0L
+                if (-not [long]::TryParse($current, [ref]$flags)) {
+                    throw ("[{0}] {1} must contain an integer. Save DynaFiler's settings before applying these options." -f $section, $key)
+                }
+                $clearBits = [long]$setting['ClearBits']
+                $setBits = [long]$setting['SetBits']
+                $setting = ($flags -band (-bnot $clearBits)) -bor $setBits
+            }
+            $value = [string]$setting
+            if ($current -cne $value) {
                 [pscustomobject]@{ Section = $section; Key = $key; Value = $value }
             }
         }
