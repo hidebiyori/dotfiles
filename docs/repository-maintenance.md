@@ -236,6 +236,50 @@ Next.jsのビルド・検証では、TypeScript CLIやテストランナーの�
 
 Gitや検証コマンドの実行権限を一律に広げず、失敗原因を確認した上で、すでに許可された作業に必要な操作だけを再試行する。
 
+## Codex Cloud からの公開確認
+
+Codex Cloud では、環境の通信先制限により公開サイトを直接確認できないことがある。
+まず[対象コミットの公開実行](#自動実行と公開結果の照合)を特定し、公開先と検証内容をワークフローで確認する。
+GitHub Actions の場合は、対象リポジトリで実行 ID を `run_id` に指定して結果を読む。
+
+~~~sh
+gh run view "$run_id" --json headSha,event,status,conclusion,jobs \
+  --jq '{headSha,event,status,conclusion,
+         jobs:[.jobs[]? | {name,conclusion,steps:[.steps[]? | {name,conclusion}]}]}'
+~~~
+
+- 公開後に本番から取得した版や内容を期待値と照合し、必要な検査が成功していれば、
+  実行へのリンクと確認した範囲を報告する。Cloud から同じ検査を繰り返す必要はない。
+- 公開ジョブの成功だけでは本番への反映を判断できない。
+  照合が省略された場合は未確認と伝え、失敗した場合はその内容を報告する。
+  ログイン後の動作など、検査に含まれない項目は分けて扱う。
+- 公開確認スクリプトは公開先に接続できる環境で実行する。
+  通信失敗や版の不一致はエラーとして扱う。
+  Cloud での接続制限を理由に、必須検査を省略したり終了コードを成功に変えたりしない。
+
+### プロキシの拒否と公開先の応答を見分ける
+
+直接確認が必要な場合は、[Cloud 環境の通信設定](https://learn.chatgpt.com/docs/environments/cloud-environments)で
+対象ホストが許可されているか確認する。
+プロキシ設定と TLS 検証を維持し、許可対象外なら接続を繰り返さない。
+追加の許可が必要な場合は、対象ホストに絞って環境の管理者に相談する。
+
+拒否された箇所が不明な場合は、認証情報を含まない公開 HTTPS URL を `public_url` に指定し、
+[curl の出力項目](https://curl.se/docs/manpage.html#-w)で 1 回の通信を確認する。
+
+~~~sh
+curl --silent --show-error --fail --max-time 20 --output /dev/null \
+  --write-out 'CONNECT=%{http_connect} HTTP=%{http_code}\n' -- "$public_url"
+~~~
+
+| 結果 | 判断 |
+| --- | --- |
+| `CONNECT=403 HTTP=000` | プロキシが接続を拒否し、公開先の HTTP 応答は取得できていない。公開先の権限変更や再公開の根拠にはしない |
+| `CONNECT=200 HTTP=403` | 接続確立後に拒否された。配信経路や公開先のアクセス制御を調べる |
+| `CONNECT=000 HTTP=403` | CONNECT の応答は記録されていない。HTTP の拒否だけではどこが拒否したか特定できない |
+| `HTTP=000` だけが分かる | 応答を取得できていない。curl のエラーから TLS やタイムアウトなどの原因を切り分ける |
+| `HTTP=200` | 応答を取得した。公開版の判定には別途、対象の版や内容の照合が必要 |
+
 ## GitHub Actions の成果物とストレージ
 
 Artifact の保持期間は、用途とダウンロード元を確認して `actions/upload-artifact` ごとに
