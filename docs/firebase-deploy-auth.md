@@ -139,6 +139,7 @@ assertion.repository_id=='REPOSITORY_NUMERIC_ID' && assertion.repository_owner_i
 設定完了後は、GitHub Actions での OIDC 認証・公開結果と、代表 URL の HTTP 応答、
 公開したファイルの内容またはハッシュを確認する。ローカルの手動公開成功だけで
 GitHub Actions の公開成功と扱わない。
+公開先への接続が制限されている場合は、[Codex Cloud からの公開確認](repository-maintenance.md#codex-cloud-からの公開確認)を参照する。
 
 参考: [Google のデプロイパイプライン向け WIF 手順](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)、
 [Google GitHub Actions auth](https://github.com/google-github-actions/auth)、
