@@ -196,11 +196,21 @@
 
 # Windows 版 Codex と WSL
 
+- Windows native で WSL を使うときは、プロジェクトの登録先とスレッドの作業先（`cwd`）を
+  実体を確認した `\\wsl$\<ディストリビューション>\...` にそろえる。
+  `\\wsl.localhost\...` で開けても履歴に別の候補が残ることがある。
+  スレッドの作成・引き継ぎ・再開時に、保存された `cwd` を表記まで確認する。
+  WSL 内のコマンドには Linux パスを使う。
+- 表記がずれていたら、同じ作業ツリーの同じフォルダーだと確認して `workdir` に指定する。
+  スレッドの `cwd` を修正するときは、対象の応答が終わり、書き込みが解放されるのを待つ。
+  修正後は同じ ID の `cwd` と履歴を照合する。`workdir` の指定だけなら未修正と報告する。
+  詳細は `~/git/dotfiles/docs/codex.md` の「Codex の作業ディレクトリを修正する」を参照する。
 - Windows native で WSL を使う定期タスクは、動作確認済みの専用スレッドを再利用する。
   毎回別スレッドに切り替える前に、実際の予定実行で必要な WSL コマンドの成功まで確認する。
   判断と再検証の手順は `~/git/dotfiles/docs/codex.md` の「Windows と WSL の定期タスク」を参照する。
 - Windows 版 Codex で Chrome を使う依頼では、Computer Use の `@Chrome` または指定されたタブを使い、実際に開いた URL とタイトルを確認する。
-- Windows native で既存チャットの作業ディレクトリが無効な場合は、有効な `workdir` を明示し、`\\wsl$\...` で実体を確認する。Chrome を使う依頼では、ブラウザーの接続もそのチャットで試す。
+- 作業ディレクトリが無効でコマンドを起動できない場合は、有効な Windows フォルダーを `workdir` に指定して実体を確認する。
+  Chrome を使う依頼では、ブラウザーの接続もそのチャットで試す。
 - 設定と復旧手順は `~/git/dotfiles/docs/windows-setup.md` の「Windows 版 Codex と WSL の併用」を参照する。Windows からは `\\wsl$\<ディストリビューション>\home\<Linuxユーザー名>\git\dotfiles\docs\windows-setup.md` で開く。
 
 # Chrome / Playwright の接続
