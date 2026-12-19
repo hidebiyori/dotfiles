@@ -97,6 +97,11 @@ Chrome が `@` メニューに出ない場合は、**Settings → Computer Use**
 
 ### WSL の作業ディレクトリを確認する
 
+Windows native では、プロジェクトの登録先とスレッドに保存する作業先（`cwd`）を
+`\\wsl$\<ディストリビューション>\...` にそろえる。
+同じフォルダーでも `\\wsl.localhost\...` が混ざると、
+「最近のプロジェクト」に別の候補として残ることがある。
+
 WSL に置いたリポジトリの Git・ビルド・テストは WSL 側で実行する。新しい統合ターミナルで対象フォルダーへ移動し、
 `pwd` が `/home/<Linuxユーザー名>/git/<リポジトリ名>`、`uname -s` が `Linux` になることを確認する。
 エージェントの PowerShell から WSL のコマンドを呼ぶ場合は、ディストリビューションと Linux 側の作業ディレクトリを指定する。
@@ -108,20 +113,20 @@ wsl.exe -d Ubuntu --cd '/home/<Linuxユーザー名>/git/<リポジトリ名>' -
 WSL 側のファイルを UNC パスで開く場合、Windows 側でのファイル操作や Git の状態表示に制約が出ることがある。
 サンドボックスで `wsl.exe` の起動が制限される場合は、WSL の統合ターミナルで `git` などを直接実行する。
 
-WSL にあるプロジェクトの既存チャットで、Windows native の作業先が `C:\home\...` になっていたり、
-コマンド起動時に「ディレクトリ名が無効です」(`os error 267`) が出たりする場合は、Windows から WSL の実体を確認する。
-WSL 内で使う `/home/...` と、Windows native から使う `\\wsl$\...` は、同じフォルダーを指す場合がある。
-コマンド自体が起動できない場合は、実行ツールの `workdir` に `C:\` など有効な Windows フォルダーを明示する。
+作業先が `C:\home\...` や別の UNC 表記の場合は、Windows から対象の実体を確認する。
+「ディレクトリ名が無効です」(`os error 267`) などでコマンドを起動できない場合は、
+実行ツールの `workdir` に `C:\` など有効な Windows フォルダーを明示する。
 
 ```powershell
 $projectPath = '\\wsl$\Ubuntu\home\<Linuxユーザー名>\git\<リポジトリ名>'
 Test-Path -LiteralPath $projectPath -PathType Container
 Test-Path -LiteralPath (Join-Path $projectPath '.git')
+wsl.exe -d Ubuntu --cd '/home/<Linuxユーザー名>/git/<リポジトリ名>' -- git rev-parse --show-toplevel
 ```
 
 `Ubuntu` と各フォルダー名は実際の環境に合わせる。
-リポジトリのルートを選ぶ場合は、`.git` の有無も確認する。
-`\\wsl.localhost\...` が制限付き環境で見えない場合は `\\wsl$\...` も確認する。
+ディストリビューションと Linux 側のルートを照合し、同名の別リポジトリや別の worktree と区別する。
+サブフォルダーを指定していた場合は、ルートからの相対パスも保つ。
 新しいチャットは、[プロジェクト追加の手順](../README.md#windows-codex-でプロジェクトを追加するとき)に沿って、
 確認済みのフォルダーから開始する。
 既存のチャットを続ける場合は、[保存済みの作業先を修正する手順](codex.md#codex-の作業ディレクトリを修正する)を使う。
@@ -153,9 +158,9 @@ Android の ChatGPT アプリから、リモート接続済みの Windows PC で
 [リモート接続の公式設定手順](https://learn.chatgpt.com/docs/remote-connections#set-up-mobile-access)。
 
 1. 入力欄の上にあるプロジェクト名をタップして「プロジェクトを選択」を開く。
-2. 「最近のプロジェクト」で候補名の下に表示されるパスを確認する。WSL 上のリポジトリは、
-   [接続先の Windows PC で実体を確認](#wsl-の作業ディレクトリを確認する)した
-   `\\wsl$\...` や `\\wsl.localhost\...` の候補を選んでチャットを開始する。
+2. 「最近のプロジェクト」で候補名の下に表示されるパスを確認する。
+   WSL 上のリポジトリは、[接続先の Windows PC で実体を確認](#wsl-の作業ディレクトリを確認する)した
+   `\\wsl$\...` の候補を選んでチャットを開始する。
 3. 確認済みの WSL パスが一覧に出ない場合は、Windows PC でそのフォルダーからチャットを開始するか、
    [既存チャットの作業先を修正する](codex.md#codex-の作業ディレクトリを修正する)。
    Android で新規チャット画面を開き直し、候補のパスを確認する。

@@ -69,7 +69,7 @@ dotfiles に安全に反映できない場合は、非公開の識別情報を�
 | Windows の Computer Use と WSL の開発環境を併用するとき | Windows native のエージェントを使い、統合ターミナルは WSL に設定する。WSL に置いたリポジトリの Git・ビルド・テストは WSL 側で実行する | [Windows 版 Codex と WSL の併用](windows-setup.md#windows-版-codex-と-wsl-の併用) |
 | Windows 版 Codex で Chrome の接続や WSL の作業先を調べるとき | Chrome は `@Chrome` で対象ページを開いて接続を確かめる。作業ディレクトリが無効な場合は、有効な作業先を明示して `\\wsl$\` で実体を確認する | [Chrome の操作](windows-setup.md#chrome-を操作する)・[作業ディレクトリの確認](windows-setup.md#wsl-の作業ディレクトリを確認する) |
 | Windows の再起動や Codex の稼働状況が分からないとき | PC の起動時刻とシステムログを確認する。通知領域のアイコンが見えない場合は ChatGPT のプロセスと更新時刻を照合する | [Windows と ChatGPT の起動状態](windows-setup.md#windows-と-chatgpt-の起動状態を確認する) |
-| Android からリモート接続先の Windows PC で Codex の新規チャットを始めるとき | 同名の候補は表示パスで見分け、接続先で実体を確認した作業先を選ぶ。過去のチャットの作業先も候補に出る | [Android から新規チャットの作業先を選ぶ](windows-setup.md#android-から新規チャットの作業先を選ぶ)、[既存チャットの作業先を修正する](codex.md#codex-の作業ディレクトリを修正する) |
+| Windows native で WSL の作業先を選ぶとき | 同じフォルダーでも別表記が履歴に残る。登録先と各スレッドの `cwd` を確認済みの `\\wsl$\...` にそろえ、Android でもその候補を選ぶ | [Android での作業先の選択](windows-setup.md#android-から新規チャットの作業先を選ぶ)、[既存チャットの作業先の修正](codex.md#codex-の作業ディレクトリを修正する) |
 | Codex でプロジェクトの初回スレッドを作るとき | 登録したフォルダーを確認し、作成後にスレッドの所属・実際の作業先・最初のメッセージを照合する | [プロジェクト登録と初回スレッド](codex.md#codex-のプロジェクト登録と初回スレッド) |
 | Android の Codex で既存のスレッドが見つからないとき | 接続先の PC で本文を確認し、Android では同じ PC の一覧と別端末の表示を照合する | [スレッドの確認と復旧](codex.md#codex-のスレッドが見つからないとき) |
 | Windows native で WSL を使う定期タスクを設定するとき | 別スレッドが作られても、Git の所有者確認や WSL の起動で止まることがある。予定実行で必要な処理を確認するまでは、動作確認済みの専用スレッドを使う | [Windows と WSL の定期タスク](codex.md#windows-と-wsl-の定期タスク) |
