@@ -4,6 +4,9 @@ Mac、Chromebook の Linux 開発環境、Windows 11 / WSL2 で使う共通設�
 セットアップでは `src/` の設定をホームへリンクし、開発ツールとデスクトップアプリを導入します。
 日常の更新は [更新と再実行](#更新と再実行) を参照してください。
 
+Codex の日常作業は Cloud で行います。
+[Cloud への移行と PC への引き継ぎ](docs/codex-cloud.md)で、PC が必要な条件を確認できます。
+
 ## Windows Codex でプロジェクトを追加するとき
 
 **フォルダー選択に入力する場所は `\\wsl$\Ubuntu\home\<Linuxユーザー名>\git\<リポジトリ名>`。**
@@ -15,7 +18,7 @@ Mac、Chromebook の Linux 開発環境、Windows 11 / WSL2 で使う共通設�
 
 **Add new project / `Ctrl+O` → `\\wsl$\` → ディストリビューション → `home` → Linux ユーザー → `git` → 対象フォルダー**。
 `Ubuntu` は `wsl --list --quiet` の登録名、ユーザー名は WSL 内の `whoami` に合わせる。
-新規リポジトリも WSL の `~/git/<名前>` に作成してから、同じ方法で追加する。
+PC でも扱う新規リポジトリは、WSL の `~/git/<名前>` に用意して同じ方法で追加する。
 Computer Use と WSL の開発環境を併用するときは、エージェントを **Windows native**、統合ターミナルを **WSL** に設定する。
 [設定と確認](docs/windows-setup.md#windows-版-codex-と-wsl-の併用)。
 [登録後に最初のスレッドを作る手順](docs/codex.md#codex-のプロジェクト登録と初回スレッド)。
