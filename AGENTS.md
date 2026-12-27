@@ -1,5 +1,7 @@
 # dotfiles の変更・検証
 
+- Codex Cloud では、チェックアウト内の[共通指示](src/.codex/AGENTS.md)を参照する。
+  実行先の判断は [Cloud への移行と PC への引き継ぎ](docs/codex-cloud.md)に従う。
 - GitHub の `main` は ruleset で保護している。PR と `linux` / `windows` の CI 成功、
   マージ前のブランチ最新化を必須とし、`main` の force push と削除は禁止する。
   承認人数は 0、通常の bypass は設けていない。シークレットスキャンと push protection は有効。
