@@ -80,7 +80,7 @@ mise 設定の名前は `mise.toml` を基本にし、既存の `.mise.toml` は
 | Next.js / CSS / UI | 採用する構成の方針や新規作成用テンプレート | `output`、画像、ヘッダー、公開先、Tailwind 等の採用、テーマや画面設計 |
 | 環境変数・作業規則 | `.env.example` は設定名だけを記載。端末共通の規則は dotfiles | 値、秘密情報、サービス名、プロジェクトの `AGENTS.md` |
 
-Biome を使うプロジェクトには、必要なルールが足りる限り ESLint / Prettier を追加しない。
+整形と lint には Biome を使う。必要なルールが足りる限り ESLint / Prettier を追加しない。
 Biome の lint は TypeScript の型検査の代わりにはならない。
 Next.js 16 以降の `next build` は lint を実行しないため、CI で `check` も明示実行する。
 [Next.js の lint 設定](https://nextjs.org/docs/app/getting-started/installation#set-up-linting)。
@@ -89,15 +89,20 @@ Next.js 16 以降の `next build` は lint を実行しないため、CI で `ch
 
 新規アプリは [新規アプリの構成](repository-maintenance.md#新規アプリの構成) に沿って用意する。
 画面、アプリの処理、自動テストには
-[共通の TypeScript 標準](../src/.codex/AGENTS.md#リポジトリ共通の構成ツール固定ブランチ保護)を適用する。
-`create-next-app` で作成する場合は `--typescript` を指定する。
+[TypeScript と Biome の共通ルール](../src/.codex/AGENTS.md#リポジトリ共通の構成ツール固定ブランチ保護)を適用する。
+[`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app) で作成する場合は
+`--typescript --biome` を指定する。
 生成後は `npm ls typescript --depth=0` で実際のバージョンを確認する。
 標準を満たすバージョンを `devDependencies` と lockfile に固定し、
 `npm run typecheck` で `next typegen && tsc --noEmit` を実行できるようにする。
 
-導入済みの Python 3 を使う。同期コマンドはネットワーク通信、依存導入、Git 操作を行わない。
-`create-next-app` の `--biome` も利用できるが、生成された設定と共通プリセットの統合は次の手順で行う。
-[create-next-app](https://nextjs.org/docs/app/api-reference/cli/create-next-app)。
+`@biomejs/biome` が未導入なら `npm install --save-dev --save-exact @biomejs/biome` で追加する。
+`package.json` の `scripts` に `check`（`biome check . --error-on-warnings`）と
+`format`（`biome format --write .`）を用意する。
+ローカルと CI で `npm run check` を実行する。
+
+既存の設定と共通プリセットの統合には導入済みの Python 3 を使う。
+同期コマンドはネットワーク通信、依存導入、Git 操作を行わない。
 
 対象ディレクトリは実際のプロジェクトへ置き換える。
 
