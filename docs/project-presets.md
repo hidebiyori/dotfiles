@@ -40,7 +40,7 @@ config/
 public/                静的配信するファイル
 mise.toml              プロジェクトのランタイム・ツール指定
 biome.json             共通設定の継承と対象・例外
-tsconfig.json          TypeScript を使う場合の継承とパス設定
+tsconfig.json          TypeScript の共通設定の継承とパス設定
 ```
 
 新規アプリは `src/app/` を基本にする。既存の Pages Router は `src/pages/` を使い、
@@ -88,8 +88,12 @@ Next.js 16 以降の `next build` は lint を実行しないため、CI で `ch
 ## 初回導入
 
 新規アプリは [新規アプリの構成](repository-maintenance.md#新規アプリの構成) に沿って用意する。
-新規の Next.js アプリでは、画面、アプリの処理、自動テストに TypeScript を使うことを基本にする。
+画面、アプリの処理、自動テストには
+[共通の TypeScript 標準](../src/.codex/AGENTS.md#リポジトリ共通の構成ツール固定ブランチ保護)を適用する。
 `create-next-app` で作成する場合は `--typescript` を指定する。
+生成後は `npm ls typescript --depth=0` で実際のバージョンを確認する。
+標準を満たすバージョンを `devDependencies` と lockfile に固定し、
+`npm run typecheck` で `next typegen && tsc --noEmit` を実行できるようにする。
 
 導入済みの Python 3 を使う。同期コマンドはネットワーク通信、依存導入、Git 操作を行わない。
 `create-next-app` の `--biome` も利用できるが、生成された設定と共通プリセットの統合は次の手順で行う。
